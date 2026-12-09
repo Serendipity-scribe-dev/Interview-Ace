@@ -2,7 +2,7 @@
 
 **AI interview answer generator based on your resume and a job description.**
 
-InterviewAce is a Flutter app (100% Dart) that helps freshers and job seekers prepare for interviews. Upload your resume and a job description, and the app uses Google's Gemini AI to generate tailored interview answers, a resume-to-job match report, resume improvement tips, smart questions to ask the interviewer, and a mock interview with feedback.
+InterviewAce is a Flutter app that helps freshers and job seekers prepare for interviews. Upload your resume and a job description, and the app uses Google's Gemini AI to generate tailored interview answers, a resume-to-job match report, resume improvement tips, smart questions to ask the interviewer, and a mock interview with feedback.
 
 ---
 
@@ -174,13 +174,6 @@ They are tried in order. If one is overloaded or missing, the next is used. Mode
 - No API key is stored in the app. Requests are verified with App Check.
 - There are no user accounts.
 
-## Limitations
-
-- Needs an internet connection to generate answers.
-- Free-tier models can be slow or busy at peak times, and rate limits apply.
-- Scanned (image-only) PDFs cannot be read, and old `.doc` files are not supported.
-- AI output can contain mistakes. Always review the answers and replace `[ADD DETAIL]` with real information.
-
 ## Future enhancements
 
 - Speech input and spoken feedback for the mock interview.
@@ -189,12 +182,6 @@ They are tried in order. If one is overloaded or missing, the next is used. Mode
 - User accounts with cloud sync.
 - Support for more platforms (iOS, web).
 
-## Licenses
-
-This project uses `syncfusion_flutter_pdf`, which has its own license terms (a free Community License exists for eligible individuals and small teams). Check the terms before any commercial use.
-
 ## Author
 
 Made with love & hard work ~ Nandisa
-
-Built as a final project for the Mobile Application Development course.
