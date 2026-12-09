@@ -40,6 +40,9 @@ InterviewAce is a Flutter app (100% Dart) that helps freshers and job seekers pr
   </tr>
 </table>
 
+## Architecture 
+![Architecture Diagram](docs/screenshots/Architecture.png)
+
 ## Tech stack
 
 | Area | Technology |
