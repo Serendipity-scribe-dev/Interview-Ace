@@ -1,185 +1,197 @@
-# InterviewAce: step-by-step build guide (Flutter + Dart + Firebase AI Logic + Gemini)
+# InterviewAce
 
-All commands are for **Windows PowerShell** (the default terminal in VS Code).
-All the Dart code is in `ALL_CODE.md` (copy-paste) and in the zip (same folder layout).
+**AI interview answer generator based on your resume and a job description.**
+
+InterviewAce is a Flutter app (100% Dart) that helps freshers and job seekers prepare for interviews. Upload your resume and a job description, and the app uses Google's Gemini AI to generate tailored interview answers, a resume-to-job match report, resume improvement tips, smart questions to ask the interviewer, and a mock interview with feedback.
 
 ---
 
-## Step 0: Check your tools
+## Features
 
-```powershell
-flutter doctor
-node -v
-npm -v
-```
+- **Resume upload:** PDF or DOCX.
+- **Job description:** upload a PDF or DOCX, or paste the text.
+- **Style options:** tone (Confident, Humble, Formal, Friendly) and answer length (30, 60 or 90 seconds).
+- **Tailored answers:** "Tell me about yourself", "Why should we hire you?", "Why this company?".
+- **6 likely interview questions** with sample answers.
+- **6 smart questions** to ask the interviewer.
+- **Match report:** match score, matched skills and missing skills.
+- **Resume tips:** five specific suggestions to improve your resume for that job, with example lines.
+- **Mock interview:** type an answer and get a score, strengths, improvements and a stronger version.
+- **Saved kits:** past results are stored on the phone and open offline.
+- **Honesty guard:** the AI uses only facts from your resume. Missing details are marked `[ADD DETAIL]`.
+- **Copy to clipboard** for any answer.
 
-`flutter doctor` should show Flutter and the Android toolchain OK. Node.js is needed only for the
-Firebase command-line tool. If `node -v` fails, install the LTS version from nodejs.org first.
+## Screenshots
 
-## Step 1: Create the project
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/start.png" width="220" alt="Home screen"><br><b>Home</b><br>Saved interview kits</td>
+    <td align="center"><img src="docs/screenshots/input.png" width="220" alt="Upload resume"><br><b>Upload resume & JD</b><br>Upload or paste, choose tone in PDF or DOCX</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/answers.png" width="220" alt="Answers tab"><br><b>Answers</b><br>Tailored interview answers</td>
+    <!-- <td align="center"><img src="docs/screenshots/questions.png" width="220" alt="Likely questions"><br><b>Likely questions</b><br>With sample answers</td> -->
+    <td align="center"><img src="docs/screenshots/match.png" width="220" alt="Match tab"><br><b>Match report</b><br>Score, matched and missing skills</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/tips.png" width="220" alt="Resume tips"><br><b>Resume tips</b><br>How to fit the job better</td>
+    <td align="center"><img src="docs/screenshots/ask_them.png" width="220" alt="Ask them tab"><br><b>Ask them</b><br>Questions for the interviewer</td>
+    <td align="center"><img src="docs/screenshots/mock.png" width="220" alt="Mock interview"><br><b>Mock interview</b><br>Score and feedback</td>
+  </tr>
+</table>
 
-```powershell
-cd "F:\SEM 7\MAD"
-flutter create interview_ace
-cd interview_ace
-code .
-flutter run
-```
+## Tech stack
 
-Confirm the default counter app launches on your Android emulator, then press `q` in the terminal to stop it.
+| Area | Technology |
+|------|------------|
+| Language / framework | Dart, Flutter (Material 3) |
+| AI | Gemini (Flash models) through **Firebase AI Logic** (`firebase_ai`) |
+| App security | Firebase **App Check** (`firebase_app_check`) |
+| File handling | `file_picker`, `syncfusion_flutter_pdf` (PDF text), `archive` (DOCX text) |
+| Local storage | `shared_preferences` |
+| Backend / database | None. Firebase AI Logic is the secure middleman to Gemini, and data stays on the device |
 
-## Step 2: Create the Firebase project and enable Gemini
-
-1. Open https://console.firebase.google.com and click **Create a project**.
-2. Name it `InterviewAce`. Google Analytics is not needed. Finish creation.
-3. In the left menu open **AI Services > AI Logic** and click **Get started**.
-4. Choose **Gemini Developer API** (works on the free Spark plan, no billing account).
-5. Finish the guided setup. It enables the needed APIs and turns on App Check enforcement.
-
-## Step 3: Connect Flutter to Firebase
-
-```powershell
-npm install -g firebase-tools
-firebase login
-dart pub global activate flutterfire_cli
-flutterfire configure --platforms=android
-```
-
-- `flutterfire configure` asks you to pick your **InterviewAce** project. It creates
-  `lib/firebase_options.dart` and registers your Android app.
-- **If `flutterfire` is "not recognized"**: add `%LOCALAPPDATA%\Pub\Cache\bin` to your Windows PATH,
-  then close and reopen VS Code.
-
-## Step 4: Install the packages
-
-```powershell
-flutter pub add firebase_core firebase_ai firebase_app_check file_picker shared_preferences syncfusion_flutter_pdf
-```
-
-| Package | Why we need it |
-|---|---|
-| firebase_core | Connects the app to Firebase |
-| firebase_ai | Calls Gemini through Firebase AI Logic (no API key in the app) |
-| firebase_app_check | Stops other apps from using your Gemini quota |
-| file_picker | Lets the user choose a PDF resume |
-| syncfusion_flutter_pdf | Extracts text from the PDF |
-| shared_preferences | Saves generated kits on the phone |
-
-## Step 5: Android setting (only if the build complains about minSdk)
-
-Open `android/app/build.gradle.kts` (or `build.gradle` in older projects) and set:
+## How it works
 
 ```
-minSdk = 23
+User → Screens → Services → Firebase AI Logic (+ App Check) → Gemini
+                    │
+                    ├─ DocumentService → reads PDF / DOCX
+                    └─ StorageService  → saves kits on the phone
 ```
 
-(Older Groovy files use `minSdkVersion 23`.)
+1. The user uploads a resume and a job description.
+2. `DocumentService` extracts the text. A DOCX is a ZIP file, so the text is read from `word/document.xml`.
+3. `GeminiService` builds a prompt and asks Gemini for a JSON reply.
+4. The JSON is turned into Dart objects (`InterviewKit`), saved locally, and shown in three tabs: **Answers**, **Match**, **Ask them**.
+5. If Gemini is busy, the app retries and then falls back to another model.
 
-## Step 6: Create the folders and add the code
+**Why Firebase AI Logic?** The Gemini API key is never stored in the app. App Check makes sure only this app can use the quota.
 
-```powershell
-mkdir lib\screens, lib\services, lib\models, lib\widgets
-```
-
-Create these files and paste the matching code from `ALL_CODE.md`:
+## Project structure
 
 ```
 lib/
-  main.dart                          (replace the existing file)
-  firebase_options.dart              (already generated, do not touch)
-  models/interview_model.dart
-  services/gemini_service.dart
-  services/resume_service.dart
-  services/storage_service.dart
-  screens/home_screen.dart
-  screens/input_screen.dart
-  screens/results_screen.dart
-  screens/mock_interview_screen.dart
-  widgets/answer_card.dart
-  widgets/skill_chip.dart
-test/interview_model_test.dart       (new file)
+├── main.dart                    # Firebase + App Check setup, app entry
+├── firebase_options.dart        # generated by FlutterFire (not committed)
+├── models/
+│   └── interview_model.dart     # InterviewKit, MatchReport, ResumeSuggestion, QA, AnswerFeedback
+├── services/
+│   ├── gemini_service.dart      # prompts, Gemini calls, retry and fallback
+│   ├── document_service.dart    # PDF and DOCX text extraction
+│   └── storage_service.dart     # save / load kits
+├── screens/
+│   ├── home_screen.dart
+│   ├── input_screen.dart
+│   ├── results_screen.dart
+│   └── mock_interview_screen.dart
+└── widgets/
+    ├── answer_card.dart
+    └── skill_chip.dart
+test/
+└── interview_model_test.dart    # JSON parsing tests
 ```
 
-Then delete the default test, because it refers to the old counter app and would fail:
+## Getting started
 
-```powershell
-Remove-Item test\widget_test.dart
+### Prerequisites
+
+- [Flutter SDK](https://docs.flutter.dev/get-started/install) and an Android emulator or phone
+- [Node.js](https://nodejs.org) (only for the Firebase CLI)
+- A Google account
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/Serendipity-scribe-dev/Interview-Ace.git
+cd Interview-Ace
+flutter pub get
 ```
 
-Check for errors:
+### 2. Set up Firebase (required)
 
-```powershell
+`lib/firebase_options.dart` and `google-services.json` are not committed, so you create your own Firebase project:
+
+1. In the [Firebase console](https://console.firebase.google.com), create a project.
+2. Open **AI Logic > Get started** and choose the **Gemini Developer API**.
+3. Connect the app:
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   dart pub global activate flutterfire_cli
+   flutterfire configure --platforms=android
+   ```
+4. Confirm that the Android `minSdk` is at least 23.
+
+### 3. Run and register the App Check debug token
+
+```bash
+flutter run
+```
+
+On the first generation attempt, the request is blocked and the log prints a line like
+`Failed to exchange debug token (xxxxxxxx-...)`. Copy that token and add it in the Firebase console under
+**App Check > Apps > ⋮ > Manage debug tokens**. Then run again. Every device or fresh install has its own token.
+
+> Never publish a debug token.
+
+### 4. Build an APK (debug)
+
+```bash
+flutter build apk --debug
+```
+
+The file is created at `build/app/outputs/flutter-apk/app-debug.apk`. Use a **debug** build, because release builds use Play Integrity, which needs extra setup.
+
+### 5. Run the tests
+
+```bash
 flutter analyze
 flutter test
 ```
 
-## Step 7: Run and register the App Check debug token
+## Configuration
 
-```powershell
-flutter run
+The Gemini models are listed in `lib/services/gemini_service.dart`:
+
+```dart
+const List<String> kGeminiModels = [
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash',
+];
 ```
 
-1. Open the app and try to generate a kit. The first time it fails, which is expected.
-2. In the VS Code **Debug Console** (or `flutter run` output) find a line like:
-   `Enter this debug secret into the allow list in the Firebase Console for your project: xxxxxxxx-xxxx-...`
-3. Copy the token. In Firebase Console go to **Security > App Check > Apps**, click the
-   three-dot menu on your Android app, choose **Manage debug tokens**, and add it.
-4. Restart the app (press `R` in the terminal) and try again.
+They are tried in order. If one is overloaded or missing, the next is used. Model names change over time, so check the current names in the [Firebase AI Logic docs](https://firebase.google.com/docs/ai-logic).
 
-Never commit this token to a public repository.
+## Privacy and security
 
-## Step 8: Test checklist
+- Resume and job description text is sent to Google's Gemini service only to generate results.
+- Generated kits are stored **only on the device** (`shared_preferences`).
+- No API key is stored in the app. Requests are verified with App Check.
+- There are no user accounts.
 
-1. Home screen shows "Saved kits" empty state.
-2. Upload a text-based PDF resume (or paste text). Paste a real job description from any careers page.
-3. Tap **Generate my answers** and wait 10 to 20 seconds.
-4. Check all three tabs: **Answers**, **Match**, **Ask them**.
-5. Tap **Mock interview**, answer a question, tap **Get feedback**.
-6. Go back to Home. The kit is saved. Close and reopen the app: it is still there.
-7. Turn on airplane mode and generate: you should see "No internet connection."
+## Limitations
 
-## Step 9: Troubleshooting
+- Needs an internet connection to generate answers.
+- Free-tier models can be slow or busy at peak times, and rate limits apply.
+- Scanned (image-only) PDFs cannot be read, and old `.doc` files are not supported.
+- AI output can contain mistakes. Always review the answers and replace `[ADD DETAIL]` with real information.
 
-| Problem | Fix |
-|---|---|
-| "Request blocked (App Check...)" or 403 | Register the debug token (Step 7). Confirm App Check shows as enforced for AI Logic. |
-| "AI model not found" | Open the Firebase AI Logic docs, copy the current model name, and update `kGeminiModel` in `gemini_service.dart`. |
-| "Too many requests" / 429 | Free-tier limit. Wait a minute. Do not spam Generate during a demo. |
-| `FilePicker.platform` shows an error | Your file_picker version changed its API. Check the Usage section on pub.dev for `file_picker`. |
-| PDF gives empty text | The PDF is a scanned image. Paste the text instead. |
-| minSdk error during build | Do Step 5. |
-| `flutterfire` not recognized | Add `%LOCALAPPDATA%\Pub\Cache\bin` to PATH (Step 3). |
-| Release APK fails with App Check | Release builds use Play Integrity, which needs extra console setup. For your demo, run in debug mode (`flutter run`). |
+## Future enhancements
 
-## How it works (for your evaluation)
+- Speech input and spoken feedback for the mock interview.
+- Export a kit as a PDF.
+- Send the PDF straight to Gemini for better layout understanding.
+- User accounts with cloud sync.
+- Support for more platforms (iOS, web).
 
-```
-InputScreen ─ resume text + job description + tone + length
-     │
-     ▼
-GeminiService.generateKit()
-  1. builds a prompt (rules + resume + job description + JSON shape)
-  2. firebase_ai sends it to Gemini (Firebase AI Logic is the secure middleman,
-     so there is no API key inside the app; App Check blocks other apps)
-  3. Gemini replies with JSON  (responseMimeType = application/json)
-  4. InterviewKit.fromJson() turns the JSON into Dart objects
-     │
-     ▼
-StorageService saves it (shared_preferences)  →  ResultsScreen shows it
-```
+## Licenses
 
-Points to mention:
-- **No hallucinated experience**: the prompt says to use only resume facts and write `[ADD DETAIL]`
-  otherwise. The Answers tab warns the user to fill those in.
-- **Security**: API key is never in the app. App Check proves requests come from our app.
-- **Robust parsing**: `fromJson` uses safe defaults, so a missing field in the AI reply cannot crash the app.
-- **Error handling**: `GeminiService._friendlyError` turns raw exceptions into readable messages.
-- **Privacy**: the resume text is sent to Google's Gemini service and kits are stored only on the device.
-  Read Google's data-use terms for the Gemini Developer API free tier and mention them in your report.
-- **Testing**: `test/interview_model_test.dart` unit-tests JSON parsing.
+This project uses `syncfusion_flutter_pdf`, which has its own license terms (a free Community License exists for eligible individuals and small teams). Check the terms before any commercial use.
 
-### Ideas to extend the project
-- Speech: `speech_to_text` for spoken answers in the mock interview and `flutter_tts` to read answers aloud.
-- Export or share a kit as PDF (`pdf` + `share_plus` packages).
-- Send the PDF straight to Gemini instead of extracting text (better for fancy layouts).
-- Remote Config to change the model name without releasing an app update.
+## Author
+
+Made with love & hard work ~ Nandisa
+
+Built as a final project for the Mobile Application Development course.
