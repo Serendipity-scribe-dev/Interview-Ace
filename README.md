@@ -25,13 +25,12 @@ InterviewAce is a Flutter app (100% Dart) that helps freshers and job seekers pr
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/home.png" width="220" alt="Home screen"><br><b>Home</b><br>Saved interview kits</td>
-    <td align="center"><img src="docs/screenshots/upload.png" width="220" alt="Upload resume"><br><b>Upload resume</b><br>PDF or DOCX</td>
-    <td align="center"><img src="docs/screenshots/job_description.png" width="220" alt="Job description and style"><br><b>Job description</b><br>Upload or paste, choose tone</td>
+    <td align="center"><img src="docs/screenshots/start.png" width="220" alt="Home screen"><br><b>Home</b><br>Saved interview kits</td>
+    <td align="center"><img src="docs/screenshots/input.png" width="220" alt="Upload resume"><br><b>Upload resume & JD</b><br>Upload or paste, choose tone in PDF or DOCX</td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/answers.png" width="220" alt="Answers tab"><br><b>Answers</b><br>Tailored interview answers</td>
-    <td align="center"><img src="docs/screenshots/questions.png" width="220" alt="Likely questions"><br><b>Likely questions</b><br>With sample answers</td>
+    <!-- <td align="center"><img src="docs/screenshots/questions.png" width="220" alt="Likely questions"><br><b>Likely questions</b><br>With sample answers</td> -->
     <td align="center"><img src="docs/screenshots/match.png" width="220" alt="Match tab"><br><b>Match report</b><br>Score, matched and missing skills</td>
   </tr>
   <tr>
@@ -40,7 +39,6 @@ InterviewAce is a Flutter app (100% Dart) that helps freshers and job seekers pr
     <td align="center"><img src="docs/screenshots/mock.png" width="220" alt="Mock interview"><br><b>Mock interview</b><br>Score and feedback</td>
   </tr>
 </table>
-
 
 ## Tech stack
 
